@@ -51,6 +51,7 @@ extra_javascript:
 markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
+      smart_dollar: true          # 支持行内 $...$（与 Obsidian 一致）
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

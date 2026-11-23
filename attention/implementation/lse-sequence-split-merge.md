@@ -21,11 +21,11 @@ date: 2026-11
 
 Attention 的单个 query 行写作：
 
-\[
+$$
 s_{ij}=q_i k_j^T / \sqrt d,
 \qquad
 o_i=\frac{\sum_j\exp(s_{ij})v_j}{\sum_j\exp(s_{ij})}.
-\]
+$$
 
 因此有两种完全不同的切分：
 
@@ -46,40 +46,40 @@ o_i=\frac{\sum_j\exp(s_{ij})v_j}{\sum_j\exp(s_{ij})}.
 
 对某个 query 行 `q_i`，定义全局 LSE：
 
-\[
+$$
 L_i=\operatorname{LSE}(s_i)=\log\sum_j\exp(s_{ij}).
-\]
+$$
 
 于是全局 softmax 可以写成：
 
-\[
+$$
 p_{ij}=\exp(s_{ij}-L_i),
 \qquad
 o_i=\sum_j p_{ij}v_j.
-\]
+$$
 
 现在把 KV 序列分成不相交的 chunk：
 
-\[
+$$
 \{0,\ldots,N_k-1\}=C_0\cup C_1\cup\cdots\cup C_{C-1}.
-\]
+$$
 
 第 `c` 个 chunk 的局部量是：
 
-\[
+$$
 L_{i,c}=\log\sum_{j\in C_c}\exp(s_{ij}),
-\]
+$$
 
-\[
+$$
 O_{i,c}=\frac{\sum_{j\in C_c}\exp(s_{ij})v_j}
                  {\sum_{j\in C_c}\exp(s_{ij})}.
-\]
+$$
 
 这里 `O_{i,c}` 已经在 chunk 内部归一化，但它还不是全局输出。关键观察是：
 
-\[
+$$
 \exp(L_{i,c})=\sum_{j\in C_c}\exp(s_{ij}),
-\]
+$$
 
 也就是说，`exp(LSE_c)` 正好是该 chunk 对全局 softmax 分母的贡献。
 
@@ -87,34 +87,34 @@ O_{i,c}=\frac{\sum_{j\in C_c}\exp(s_{ij})v_j}
 
 因为各个 chunk 的 token 集合不重叠，完整分母可以相加：
 
-\[
+$$
 \sum_j\exp(s_{ij})
 =\sum_c\sum_{j\in C_c}\exp(s_{ij})
 =\sum_c\exp(L_{i,c}).
-\]
+$$
 
 因此全局 LSE 是：
 
-\[
+$$
 \boxed{L_i=\operatorname{logsumexp}(L_{i,0},L_{i,1},\ldots,L_{i,C-1})}.
-\]
+$$
 
 第 `c` 个局部输出在全局结果中的权重为：
 
-\[
+$$
 \alpha_{i,c}=\exp(L_{i,c}-L_i).
-\]
+$$
 
 把局部分子改写为 `O_{i,c}` 乘上局部分母，就得到：
 
-\[
+$$
 \begin{aligned}
 o_i
 &=\frac{\sum_c\exp(L_{i,c})O_{i,c}}
         {\sum_c\exp(L_{i,c})}\\
 &=\boxed{\sum_c\exp(L_{i,c}-L_i)O_{i,c}}.
 \end{aligned}
-\]
+$$
 
 这解释了为什么不能直接平均局部输出：平均默认每个 chunk 的分母贡献相同，而真实的 `α_c` 由 logits 决定。
 
@@ -135,48 +135,48 @@ output     = weight0 * output0 + weight1 * output1
 
 直接计算 `exp(score)` 会溢出，所以 kernel 通常不直接保存 `LSE`，而是保存一个可合并的稳定状态：
 
-\[
+$$
 m_c=\max_{j\in C_c}s_{ij},
-\]
+$$
 
-\[
+$$
 l_c=\sum_{j\in C_c}\exp(s_{ij}-m_c),
-\]
+$$
 
-\[
+$$
 a_c=\sum_{j\in C_c}\exp(s_{ij}-m_c)v_j.
-\]
+$$
 
 局部输出和局部 LSE 为：
 
-\[
+$$
 O_c=a_c/l_c,
 \qquad
 LSE_c=m_c+\log l_c.
-\]
+$$
 
 两个状态合并时先统一参考最大值：
 
-\[
+$$
 m=\max(m_a,m_b),
-\]
+$$
 
-\[
+$$
 \tilde l_a=\exp(m_a-m)l_a,\qquad
 \tilde l_b=\exp(m_b-m)l_b,
-\]
+$$
 
-\[
+$$
 l=\tilde l_a+\tilde l_b,
 \qquad
 a=\exp(m_a-m)a_a+\exp(m_b-m)a_b.
-\]
+$$
 
 最后：
 
-\[
+$$
 O=a/l,\qquad LSE=m+\log l.
-\]
+$$
 
 多个 chunk 可以用同样的二元合并做树形归约或 ring 归约。这个状态具有结合式的合并结构，正是它适合 GPU 分块和跨卡通信的原因。
 

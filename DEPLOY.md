@@ -66,21 +66,21 @@ The static server binds localhost only. Stop it with Ctrl-C. No persistent servi
 
 ## Restore and protect diagram assets
 
-The current verified preservation archive is outside the knowledge repository, at sibling `archive/obrain-backup-20261104/final/diagram-preservation.tar.gz`, with a `.sha256` companion. It contains the asset manifest, 285 HTML files, 303 stable specifications and 281 summary receipts. The initial archive at `archive/obrain-backup-20261104/diagram-preservation.tar.gz` is the pre-repair version; use it only with its own original manifest. Separate pre-repair snapshots also exist; they are not substitutes for validating the current preservation archive.
+The diagram HTML files in `diagrams/` are deliberately not tracked by git; `diagram-specs/` and `diagram-assets.json` are. The only live copy of the rendered diagrams is therefore the local working tree, which `tools/preserve_assets.py check` validates against the manifest and receipts (286 diagrams, 304 specifications, 282 receipts as of 2026-12-02).
 
-**This archive is a durable recovery source, not a disposable cache. Exempt it from any archive/90-day automatic cleanup policy, and copy the archive plus checksum to another device.** Keeping only a local tar beside the checkout does not protect against disk loss. No cloud or remote copy is claimed by this procedure.
-
-After a clean checkout, use a trusted archive and restore into a new, exclusive temporary directory before copying missing baseline files into the checkout. Do not extract an untrusted tar into a live tree. Example verification of the preserved archive without extracting into the source tree:
-
-```bash
-"$OBRAIN_PYTHON" tools/preserve_assets.py check-backup --archive ../archive/obrain-backup-20261104/final/diagram-preservation.tar.gz
-```
-
-After restoring the documented members (`diagrams/`, `diagram-specs/`, `diagram-assets.json`), run `tools/preserve_assets.py check`, then the validation/build commands above. Restoring old `.archify` work directories is not required for static-site construction. To create another verified asset archive, choose a fresh external destination:
+The verified preservation archive created on 2026-11-04 was deleted on 2026-12-02 once it was judged redundant to the validated working tree; no off-machine copy currently exists. To protect against disk loss, create a new verified archive in a fresh external destination and copy it to another device:
 
 ```bash
 "$OBRAIN_PYTHON" tools/preserve_assets.py backup --destination /path/to/new-backup-directory
 ```
+
+Keep each archive together with the matching manifest and checksum. To verify an archive without extracting it into the source tree:
+
+```bash
+"$OBRAIN_PYTHON" tools/preserve_assets.py check-backup --archive /path/to/diagram-preservation.tar.gz
+```
+
+After restoring the documented members (`diagrams/`, `diagram-specs/`, `diagram-assets.json`), run `tools/preserve_assets.py check`, then the validation/build commands above. Restoring old `.archify` work directories is not required for static-site construction.
 
 Asset updates must deliberately update the preservation baseline and create a new verified archive; do not edit hashes merely to suppress a failed check. The initialization command refuses to overwrite an existing baseline. Stable specifications help future regeneration but do not yet constitute a fully tested deterministic render pipeline for every legacy diagram.
 

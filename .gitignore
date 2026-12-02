@@ -35,7 +35,7 @@ diagrams/*.delivery.json
 diagrams/*.browser-check.json
 diagrams/*.visual-check.json
 
-# 图 HTML 由独立校验备份保全；diagram-specs/ 与 diagram-assets.json 入库。
+# 图 HTML 不入库，仅存本地工作区 diagrams/（用 tools/preserve_assets.py check 校验、backup 另存外部备份）。
 # 不承诺从正文或候选规格确定性重建现有 HTML；恢复必须使用备份包。
 diagrams/*.html
 

@@ -99,11 +99,11 @@ git gc --aggressive --prune=now
 
 ### 2. 定期维护脚本
 
-已创建一致性检查工具：`/home/cambricon/zhanbin/scripts/check_consistency.py`
+已创建一致性检查工具：`/home/cambricon/zhanbin/camdev/check_consistency.py`
 
 ```bash
 # 检查知识库一致性
-python3 /home/cambricon/zhanbin/scripts/check_consistency.py
+python3 /home/cambricon/zhanbin/camdev/check_consistency.py
 ```
 
 **注意**：此脚本的 TL;DR 检查逻辑需要修正，应匹配 `## TL;DR` 而非 `> TL;DR`
@@ -124,7 +124,7 @@ python3 /home/cambricon/zhanbin/scripts/check_consistency.py
 ## 📝 相关文件
 
 - **配置文件**：`.gitignore` - 定义忽略规则
-- **维护脚本**：`/home/cambricon/zhanbin/scripts/check_consistency.py`
+- **维护脚本**：`/home/cambricon/zhanbin/camdev/check_consistency.py`
 - **源策略**：`SOURCE-POLICY.md` - 知识来源登记规范
 - **根索引**：`README.md` - 领域索引和跨域速查
 

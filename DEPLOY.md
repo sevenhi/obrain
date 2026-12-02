@@ -60,7 +60,7 @@ The build generates a fresh `DIAGRAM-INDEX.md` inside staging, without changing 
 "$OBRAIN_PYTHON" -m http.server 8000 --bind 127.0.0.1 --directory /tmp/obrain-preview-new
 ```
 
-If the optional sibling scripts checkout exists, `bash ../scripts/serve_obrain.sh --build` builds and serves an exclusive temporary preview, deleting its own temporary directory after the server exits. `--site DIRECTORY` serves a chosen export; no arguments serves the existing local `site/` without changing it. `OBRAIN_ROOT`, `OBRAIN_PYTHON` and `PORT` are configurable; there are no fixed home-directory paths. The scripts checkout is not required to build or preview with the commands above.
+`bash serve_obrain.sh --build` (repo-root helper) builds and serves an exclusive temporary preview, deleting its own temporary directory after the server exits. `--site DIRECTORY` serves a chosen export; no arguments serves the existing local `site/` without changing it. `OBRAIN_ROOT`, `OBRAIN_PYTHON` and `PORT` are configurable; there are no fixed home-directory paths. The helper is not required to build or preview with the commands above.
 
 The static server binds localhost only. Stop it with Ctrl-C. No persistent service is installed. To publish, validate a new complete portable directory before switching the reader/server to it. Keep the previous complete export for rollback; do not overwrite a live site's directory in place.
 
